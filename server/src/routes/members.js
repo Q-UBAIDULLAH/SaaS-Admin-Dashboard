@@ -8,6 +8,7 @@ import { requireAuth } from "../middleware/auth.js";
 import { requireRole } from "../middleware/requireRole.js";
 import { validate } from "../middleware/validate.js";
 import { logActivity } from "../utils/activity.js";
+import { COST } from "../utils/bcryptCost.js";
 
 // Mounted at /api, so paths below include their full suffix.
 const router = Router();
@@ -58,7 +59,7 @@ router.post(
         name,
         email,
         status: "invited",
-        passwordHash: await bcrypt.hash(tempPassword, 12),
+        passwordHash: await bcrypt.hash(tempPassword, COST),
       });
       const membership = await Membership.create({ userId: user._id, organizationId: req.orgId, role });
 

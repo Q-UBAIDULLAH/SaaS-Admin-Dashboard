@@ -7,8 +7,7 @@ export function setAuthCookie(res, userId) {
   res.cookie("token", token, {
     httpOnly: true,
     secure: isProd,
-    // "none" + secure is needed when client and API are on different domains (Vercel + Render).
-    sameSite: isProd ? "none" : "lax",
+    sameSite: "lax", // first-party: the Next.js client proxies /api to this server
     maxAge: 7 * 24 * 60 * 60 * 1000,
   });
 }
@@ -17,6 +16,6 @@ export function clearAuthCookie(res) {
   res.clearCookie("token", {
     httpOnly: true,
     secure: isProd,
-    sameSite: isProd ? "none" : "lax",
+    sameSite: "lax",
   });
 }

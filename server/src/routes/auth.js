@@ -7,6 +7,7 @@ import Organization from "../models/Organization.js";
 import Membership from "../models/Membership.js";
 import { validate } from "../middleware/validate.js";
 import { setAuthCookie, clearAuthCookie } from "../utils/token.js";
+import { COST } from "../utils/bcryptCost.js";
 
 const router = Router();
 
@@ -14,6 +15,7 @@ const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 20,
   message: { error: "Too many attempts, try again later" },
+  skip: () => process.env.NODE_ENV === "test",
 });
 
 const registerSchema = z.object({
@@ -37,7 +39,7 @@ router.post("/register", validate(registerSchema), async (req, res, next) => {
       return res.status(409).json({ error: "Validation failed", fields: { email: ["Email already in use"] } });
     }
 
-    const passwordHash = await bcrypt.hash(password, 12);
+    const passwordHash = await bcrypt.hash(password, COST);
     const user = await User.create({ name, email, passwordHash });
 
     try {
@@ -55,7 +57,7 @@ router.post("/register", validate(registerSchema), async (req, res, next) => {
   }
 });
 
-const DUMMY_HASH = bcrypt.hashSync("dummy-password", 12);
+const DUMMY_HASH = bcrypt.hashSync("dummy-password", COST);
 
 router.post("/login", loginLimiter, validate(loginSchema), async (req, res, next) => {
   try {

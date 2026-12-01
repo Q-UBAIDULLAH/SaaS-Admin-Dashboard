@@ -1,5 +1,5 @@
 import "dotenv/config";
-import app from "./app.js";
+import app from "./expressApp.js";
 import { connectDB } from "./config/db.js";
 
 const { PORT = 4000, MONGODB_URI, JWT_SECRET } = process.env;
